@@ -106,21 +106,21 @@ Each run generates:
 - Retries are configured via `retries: process.env.CI ? 2 : 0` in `playwright.config.ts`.
 
 ## Issues i faced
--In userRegistration when run again after finish or run on multiple browrse i was getting the expect error of "Email Address already exist!" - Resolution: For this was to use Faker library to create test data when facing this issue .
--Had issue with Consent pop-up - Resolution: created helper to find it and click consent
--Issues with hardcoded values - Resolution: In git hub we use Secrets for protection and locally .env file 
--Reuse of same function in all tests - Resolution: Created helpers to call them when needed.
--Had multiple imported helpers in all tests - Resolution: Created a ficture called test which contains all my helpers and calls the consent form.
+- In userRegistration when run again after finish or run on multiple browrse i was getting the expect error of "Email Address already exist!" - Resolution: For this was to use Faker library to create test data when facing this issue .
+- Had issue with Consent pop-up - Resolution: created helper to find it and click consent
+- Issues with hardcoded values - Resolution: In git hub we use Secrets for protection and locally .env file 
+- Reuse of same function in all tests - Resolution: Created helpers to call them when needed.
+- Had multiple imported helpers in all tests - Resolution: Created a ficture called test which contains all my helpers and calls the consent form.
 
 ## Personal Notes and issues i faced
--As of now we have userRegistration if user exist then we create a new user what we can do is we can either do a check using API and see if user with email and password exist to skip this test case or delete them.
--For now i support all browsers but you need to uncomment them from .confg.ts
--For local run i have credentials in my .env and for github i have them in secrets
--Tests can be expanded but made a simpler version as to not complicate stuff.
--CategoryNavigation_API.spec is an extra test which uses the API to also check that each section of women clothing is showing the correct amount of records according to API.
+- As of now we have userRegistration if user exist then we create a new user what we can do is we can either do a check using API and see if user with email and password exist to skip this test case or delete them.
+- For now i support all browsers but you need to uncomment them from .confg.ts
+- For local run i have credentials in my .env and for github i have them in secrets
+- Tests can be expanded but made a simpler version as to not complicate stuff.
+- CategoryNavigation_API.spec is an extra test which uses the API to also check that each section of women clothing is showing the correct amount of records according to API.
 
 ## Use of AI 
--Used AI to extract shared flows into app modules and fixtures/test.ts instead of duplicating setup across specs. 
--Used AI to outline how to organize the suite, fixtures, and helpers before starting.
--Used AI to draft the Faker-based registration helper, test.step boundaries, and report attachments.
--Used AI to troubleshoot module/import errors and summarize trade-offs in notes.
+- Used AI to extract shared flows into app modules and fixtures/test.ts instead of duplicating setup across specs. 
+- Used AI to outline how to organize the suite, fixtures, and helpers before starting.
+- Used AI to draft the Faker-based registration helper, test.step boundaries, and report attachments.
+- Used AI to troubleshoot module/import errors and summarize trade-offs in notes.

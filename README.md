@@ -60,7 +60,10 @@ Automated end-to-end (UI) and API test suite built with [Playwright](https://pla
    *(On PowerShell: `Copy-Item .env.example .env`)*
 
    Update `.env` with your local values if needed. By default, `BASE_URL` falls back to `https://automationexercise.com/`.
-
+## Clean Checkout
+```bash
+cp .env.example .env && npm ci && npx playwright install --with-deps chromium && npx playwright test --project=chromium
+```
 ## Running Tests
 
 Run the full suite sequentially across all configured browser projects (`chromium`, `firefox`, and `webkit` with `fullyParallel: false`, `workers: 1`):

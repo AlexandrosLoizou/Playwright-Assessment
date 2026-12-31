@@ -1,67 +1,79 @@
-import { expect, test } from '@playwright/test';
-import { ConsentHandler } from '../helpers/consent';
-import 'dotenv/config';
+import { test, expect } from '../fixtures/test';
+import { createRegistrationUser } from '../helpers/testData';
 
-const userName = process.env.TEST_USER_NAME;
-const userEmail = process.env.TEST_USER_EMAIL;
 const userPassword = process.env.TEST_USER_PASSWORD;
 
-if (!userName || !userEmail || !userPassword) {
-  throw new Error('Missing TEST_USER_NAME, TEST_USER_EMAIL, or TEST_USER_PASSWORD in environment.');
+if (!userPassword) {
+  throw new Error('Missing TEST_USER_PASSWORD in environment.');
 }
 
 test('User Registration', async ({ page }) => {
-  
-  //Sign up section
+  const user = createRegistrationUser(userPassword);
+
+  await test.step('Navigate to signup page and submit credentials', async () => {
     await page.goto('/');
-    //Consent dialog -created a helper to handle this.
-    await ConsentHandler(page);
-    //await page.goto('/login'); -- 2 ways to go to login page 
     await page.locator('a[href="/login"]').click();
-    //await page.getByRole('textbox', { name: 'Name' }).click();
-    await page.locator('[data-qa="signup-name"]').fill(signupUser.name);
-    await page.locator('[data-qa="signup-email"]').fill(signupUser.email);
 
+    await page.locator('[data-qa="signup-name"]').fill(user.userName);
+    await page.locator('[data-qa="signup-email"]').fill(user.userEmail);
 
-    await page.waitForTimeout(3000);//remove the timeout men xiasis
+    console.log(`User Registration: submitting signup for "${user.userName}" <${user.userEmail}>`);
     await page.getByRole('button', { name: 'Signup' }).click();
 
-    //Check if user already exists
-    await expect(page.getByText('Email Address already exist!'), 'Email Address already exists').toBeHidden({ timeout: 5000 });
+    const duplicateEmailMessage = page.getByText('Email Address already exist!');
+    await expect(duplicateEmailMessage, 'Email Address already exists').toBeHidden({
+      timeout: 5000,
+    });
+  });
 
-    //Section to fill out the form 
+  await test.step('Fill out account information form', async () => {
     await expect(page.getByText('Enter Account Information')).toBeVisible();
-    await expect(page.locator('[data-qa="name"]')).toHaveValue(signupUser.name);
-    await expect(page.locator('[data-qa="email"]')).toHaveValue(signupUser.email);
+    await expect(page.locator('[data-qa="name"]')).toHaveValue(user.userName);
+    await expect(page.locator('[data-qa="email"]')).toHaveValue(user.userEmail);
 
-    await page.getByRole('radio', { name: 'Mr.' }).check();
-    await page.locator('[data-qa="password"]').fill(signupUser.password);
-    await page.locator('#days').selectOption('1');
-    await page.locator('#months').selectOption('8');
-    await page.locator('#years').selectOption('1993');
+    await page.getByRole('radio', { name: user.title }).check();
+    await page.locator('[data-qa="password"]').fill(user.password);
+    await page.locator('#days').selectOption(user.birthDay);
+    await page.locator('#months').selectOption(user.birthMonth);
+    await page.locator('#years').selectOption(user.birthYear);
     await page.getByRole('checkbox', { name: 'Receive special offers from' }).check();
-    await page.locator('[data-qa="first_name"]').fill('Alex');
-    await page.locator('[data-qa="last_name"]').fill('Tester');
-    await page.locator('[name="company"]').fill('Kouspos sto Mitsero Co');
-    await page.locator('[name="address1"]').fill('123 Kotsiatis, Apt 4B');
-    await page.locator('#state').fill('Limassol_State');
-    await page.locator('#city').fill('Limassol_City');
-    await page.locator('#zipcode').fill('4151');
-    await page.locator('#mobile_number').fill('9988778899');
-    await page.getByRole('button', { name: 'Create Account' }).click();
 
-    //verify that account was created
-    await expect(page).toHaveURL('https://automationexercise.com/account_created');    
+    await page.locator('[data-qa="first_name"]').fill(user.firstName);
+    await page.locator('[data-qa="last_name"]').fill(user.lastName);
+    await page.locator('[name="company"]').fill(user.company);
+    await page.locator('[name="address1"]').fill(user.address1);
+    await page.locator('#state').fill(user.state);
+    await page.locator('#city').fill(user.city);
+    await page.locator('#zipcode').fill(user.zipcode);
+    await page.locator('#mobile_number').fill(user.mobileNumber);
+
+    await test.info().attach('registration-profile.json', {
+      body: JSON.stringify(
+        {
+          userName: user.userName,
+          userEmail: user.userEmail,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          company: user.company,
+          city: user.city,
+          zipcode: user.zipcode,
+        },
+        null,
+        2
+      ),
+      contentType: 'application/json',
+    });
+
+    await page.getByRole('button', { name: 'Create Account' }).click();
+  });
+
+  await test.step('Verify account creation and active session', async () => {
+    await expect(page).toHaveURL('https://automationexercise.com/account_created');
     await expect(page.getByText('Account Created!')).toBeVisible();
     await page.getByRole('link', { name: 'Continue' }).click();
-    //verify that user is logged in
-    await expect(page).toHaveURL('https://automationexercise.com/');    
-    await expect(page.getByText(`Logged in as ${signupUser.name}`)).toBeVisible();
 
-
-
-  
-    
+    await expect(page).toHaveURL('https://automationexercise.com/');
+    await expect(page.getByText(`Logged in as ${user.userName}`)).toBeVisible();
+    console.log(`User Registration: verified active session for "${user.userName}"`);
+  });
 });
-
-

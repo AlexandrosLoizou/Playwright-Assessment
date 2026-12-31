@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/test';
 
-test('Category Navigation', async ({ page, request, app }) => {
+test('02-Women Category Navigation', async ({ page, request, app }) => {
   await test.step('Login and open Women Dresses', async () => {
     await app.login.loginUser(page);
     await app.catalog.openWomenDresses(page);

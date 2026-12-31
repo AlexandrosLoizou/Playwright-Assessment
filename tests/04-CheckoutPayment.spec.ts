@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/test';
 import type { ExpectedProduct } from '../helpers/checkout';
 
-test('Category Navigation', async ({ page, app }) => {
+test('04-Checkout Payment', async ({ page, app }) => {
   await test.step('Login and open Women Dresses', async () => {
     await app.login.loginUser(page);
     await app.catalog.openWomenDresses(page);

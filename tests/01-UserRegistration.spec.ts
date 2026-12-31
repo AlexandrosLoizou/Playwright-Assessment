@@ -23,7 +23,7 @@ function getPrimaryRegistrationUser(password: string): RegistrationUser {
   };
 }
 
-test('User Registration', async ({ page }) => {
+test('01-User Registration', async ({ page }) => {
   let user = getPrimaryRegistrationUser(userPassword);
   let usedFakerFallback = false;
 

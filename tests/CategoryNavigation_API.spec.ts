@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/test';
 
-test('Women Category Navigation', async ({ page, request, app }) => {
+test('CategoryNavigation with API', async ({ page, request, app }) => {
   await test.step('Navigate to Products catalog', async () => {
     await page.goto('/');
     await page.locator('a[href="/products"]').click();

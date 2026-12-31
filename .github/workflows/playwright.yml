@@ -26,7 +26,9 @@ jobs:
         run: npm ci
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: npx playwright install --with-deps chromium
+        # To install all 3 browsers instead:
+        # run: npx playwright install --with-deps chromium firefox webk
 
       - name: Run Playwright tests
         env:

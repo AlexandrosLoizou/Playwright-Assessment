@@ -59,9 +59,9 @@ Automated end-to-end (UI) and API test suite built with [Playwright](https://pla
    ```
    *(On PowerShell: `Copy-Item .env.example .env`)*
 
-   Update `.env` with your local values if needed. By default, `BASE_URL` falls back to `https://automationexercise.com/`.
+   UPDATE `.env` with your local values  By default, `BASE_URL` falls back to `https://automationexercise.com/`.
 ## Clean Checkout
-   After cloning repositorie run below command
+   After cloning repositorie run below command you MUST update .env
 ```bash
 cp .env.example .env && npm ci && npx playwright install --with-deps chromium && npx playwright test --project=chromium
 ```

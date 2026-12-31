@@ -1,11 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { ConsentHandler } from '../helpers/consent';
+import 'dotenv/config';
 
-const signupUser = {
-  name: 'Alex Test User',
-  email: 'alex.test.user@example.com',
-  password: 'test123!'
-};
+const userName = process.env.TEST_USER_NAME;
+const userEmail = process.env.TEST_USER_EMAIL;
+const userPassword = process.env.TEST_USER_PASSWORD;
+
+if (!userName || !userEmail || !userPassword) {
+  throw new Error('Missing TEST_USER_NAME, TEST_USER_EMAIL, or TEST_USER_PASSWORD in environment.');
+}
 
 test('User Registration', async ({ page }) => {
   

@@ -32,6 +32,11 @@ jobs:
         env:
           CI: true
           BASE_URL: https://automationexercise.com/
+          PRODUCTS_API_URL: ${{ secrets.PRODUCTS_API_URL }}
+          TEST_USER_NAME: Alex Test User
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+
         run: npx playwright test
 
       - name: Upload Playwright HTML report

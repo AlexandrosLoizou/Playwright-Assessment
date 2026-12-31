@@ -94,3 +94,13 @@ Each run generates:
 - On every run (unless cancelled), CI uploads two downloadable artifacts under the **Actions** tab:
   - `playwright-report`
   - `test-results` (containing `junit.xml`, screenshots, videos, and traces)
+
+
+## Personal Notes
+-As of now we have userRegistration if user exist the test fails what we can do is we can either do a check using API and see if user with email and password exist to skip this test case or delete them.
+-Since i have all browsers enable i expect it to fail in the second browser since as of now i dont have any action to delete or skip.
+-For local run i have credentials in my .env and for github i have them in secrets
+-Tests can be expanded but made a simpler version as to not complicate stuff.
+-CategoryNavigation_API.spec is an extra test which uses the API to also check that each section of women clothing is showing the correct amount of records according to API.
+
+ 

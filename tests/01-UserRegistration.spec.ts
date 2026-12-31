@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures/test';
-import { createRegistrationUser } from '../helpers/testData';
+import { createRegistrationUser, type RegistrationUser } from '../helpers/testData';
 
 const userPassword = process.env.TEST_USER_PASSWORD;
 
@@ -7,8 +7,25 @@ if (!userPassword) {
   throw new Error('Missing TEST_USER_PASSWORD in environment.');
 }
 
+function getPrimaryRegistrationUser(password: string): RegistrationUser {
+  const generated = createRegistrationUser(password);
+  const configuredEmail = process.env.TEST_USER_EMAIL?.trim();
+  const configuredName = process.env.TEST_USER_NAME?.trim();
+
+  if (!configuredEmail) {
+    return generated;
+  }
+
+  return {
+    ...generated,
+    userName: configuredName || generated.userName,
+    userEmail: configuredEmail,
+  };
+}
+
 test('User Registration', async ({ page }) => {
-  const user = createRegistrationUser(userPassword);
+  let user = getPrimaryRegistrationUser(userPassword);
+  let usedFakerFallback = false;
 
   await test.step('Navigate to signup page and submit credentials', async () => {
     await page.goto('/');
@@ -17,13 +34,36 @@ test('User Registration', async ({ page }) => {
     await page.locator('[data-qa="signup-name"]').fill(user.userName);
     await page.locator('[data-qa="signup-email"]').fill(user.userEmail);
 
-    console.log(`User Registration: submitting signup for "${user.userName}" <${user.userEmail}>`);
+    console.log(`User Registration: attempting signup for "${user.userName}" <${user.userEmail}>`);
     await page.getByRole('button', { name: 'Signup' }).click();
 
     const duplicateEmailMessage = page.getByText('Email Address already exist!');
-    await expect(duplicateEmailMessage, 'Email Address already exists').toBeHidden({
-      timeout: 5000,
-    });
+    const accountInfoHeading = page.getByText('Enter Account Information');
+
+    await Promise.race([
+      duplicateEmailMessage.waitFor({ state: 'visible', timeout: 5000 }).catch(() => null),
+      accountInfoHeading.waitFor({ state: 'visible', timeout: 5000 }).catch(() => null),
+    ]);
+
+    if (await duplicateEmailMessage.isVisible()) {
+      usedFakerFallback = true;
+      const previousEmail = user.userEmail;
+      user = createRegistrationUser(userPassword);
+
+      console.warn(
+        `User Registration: "${previousEmail}" already exists; retrying signup with Faker user "${user.userName}" <${user.userEmail}>`
+      );
+      test.info().annotations.push({
+        type: 'Registration Fallback',
+        description: `Existing user ${previousEmail} triggered duplicate warning; fell back to ${user.userEmail}`,
+      });
+
+      await page.locator('[data-qa="signup-name"]').fill(user.userName);
+      await page.locator('[data-qa="signup-email"]').fill(user.userEmail);
+      await page.getByRole('button', { name: 'Signup' }).click();
+
+      await expect(duplicateEmailMessage).toBeHidden({ timeout: 5000 });
+    }
   });
 
   await test.step('Fill out account information form', async () => {
@@ -50,6 +90,7 @@ test('User Registration', async ({ page }) => {
     await test.info().attach('registration-profile.json', {
       body: JSON.stringify(
         {
+          usedFakerFallback,
           userName: user.userName,
           userEmail: user.userEmail,
           firstName: user.firstName,
@@ -74,6 +115,8 @@ test('User Registration', async ({ page }) => {
 
     await expect(page).toHaveURL('https://automationexercise.com/');
     await expect(page.getByText(`Logged in as ${user.userName}`)).toBeVisible();
-    console.log(`User Registration: verified active session for "${user.userName}"`);
+    console.log(
+      `User Registration: verified active session for "${user.userName}" (usedFakerFallback=${usedFakerFallback})`
+    );
   });
 });

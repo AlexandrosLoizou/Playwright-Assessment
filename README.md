@@ -9,12 +9,15 @@ Automated end-to-end (UI) and API test suite built with [Playwright](https://pla
 ```text
 ├── .github/workflows/
 │   └── playwright.yml          # GitHub Actions CI workflow (cross-browser + artifact upload)
+├── fixtures/
+│   └── test.ts                 # Custom fixtures (app, autoConsent)
 ├── helpers/
 │   ├── catalog.ts              # Catalog UI helper functions
 │   ├── catalogApi.ts           # Catalog API helper functions
 │   ├── checkout.ts             # Checkout & payment helpers
 │   ├── consent.ts              # Cookie/consent banner handling
-│   └── login.ts                # Authentication helpers
+│   ├── login.ts                # Authentication helpers
+│   └── testData.ts             # Faker factory for unique registration users
 ├── tests/
 │   ├── 01-UserRegistration.spec.ts
 │   ├── 02-CategoryNavigation_simple.spec.ts
@@ -95,10 +98,12 @@ Each run generates:
   - `playwright-report`
   - `test-results` (containing `junit.xml`, screenshots, videos, and traces)
 
-### Test Data & Setup
+## Test Data & Retries
+
 - Install dependencies with `npm ci` (includes `@playwright/test` and `@faker-js/faker`).
-- `01-UserRegistration.spec.ts` generates unique registration profiles per run via `helpers/testData.ts` (`@faker-js/faker`).
+- `01-UserRegistration.spec.ts` tries `TEST_USER_EMAIL` first (if set) and falls back to unique Faker profiles via `helpers/testData.ts` if the account already exists.
 - Provide `TEST_USER_PASSWORD` (and any login credentials used by `app.login.loginUser`) via `.env` locally or GitHub Actions Secrets in CI.
+- Retries are configured via `retries: process.env.CI ? 2 : 0` in `playwright.config.ts`.
 
 ## Issues i faced
 -In userRegistration when run again after finish or run on multiple browrse i was getting the expect error of "Email Address already exist!" - Resolution: For this was to use Faker library to create test data when facing this issue .
@@ -119,4 +124,3 @@ Each run generates:
 -Used AI to outline how to organize the suite, fixtures, and helpers before starting.
 -Used AI to draft the Faker-based registration helper, test.step boundaries, and report attachments.
 -Used AI to troubleshoot module/import errors and summarize trade-offs in notes.
- 

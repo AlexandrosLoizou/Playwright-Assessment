@@ -1,89 +1,96 @@
-# Playwright E2E & API Assessment — Automation Exercise
+# Playwright E2E & API Assessment
 
-This project contains an automated test suite built with **Playwright** and **TypeScript** targeting [automationexercise.com](https://automationexercise.com/). It covers the full E2E user journey (Registration, Category Navigation, Product Selection, and Checkout/Payment) along with API cross-checking.
+![Playwright Tests](https://github.com/AlexandrosLoizou/Playwright-Assessment/actions/workflows/playwright.yml/badge.svg)
 
-## Prerequisites
-
-- **Node.js** (current LTS version recommended)
-- **npm** (comes with Node.js)
-
-## Installation
-
-1. Install dependencies:
-   ```bash
-   npm ci
-   ```
-2. Install Playwright's Chromium browser:
-   ```bash
-   npx playwright install chromium
-   ```
-
-## Environment Configuration
-
-Copy the example environment file and update any values if needed:
-
-```bash
-cp .env.example .env
-```
-
-*(On PowerShell: `Copy-Item .env.example .env`)*
-
-The suite reads `BASE_URL` (defaults to `https://automationexercise.com/`) and test user credentials from `.env` via `dotenv`.
-
-## Running the Tests
-
-Run all tests sequentially with a single command:
-
-```bash
-npx playwright test
-```
-
-### Useful Commands
-
-- **Run a specific test file:**
-  ```bash
-  npx playwright test tests/04-CheckoutPayment.spec.ts
-  ```
-- **Run in headed mode (watch the browser):**
-  ```bash
-  npx playwright test --headed
-  ```
-- **Open the HTML test report:**
-  ```bash
-  npx playwright show-report
-  ```
+Automated end-to-end (UI) and API test suite built with [Playwright](https://playwright.dev/) targeting [Automation Exercise](https://automationexercise.com/).
 
 ## Project Structure
 
 ```text
-├── helpers/                     # Reusable modules (login, catalog, API, consent, checkout)
-│   ├── catalog.ts               # Category navigation helpers (e.g., Women -> Dress)
-│   ├── catalogApi.ts            # APIRequestContext helpers for product cross-checks
-│   ├── checkout.ts              # Cart validation, checkout, and payment flow
-│   ├── consent.ts               # Cookie/consent dialog handler
-│   └── login.ts                 # Authentication helper
-├── tests/                       # Ordered test specs
+├── .github/workflows/
+│   └── playwright.yml          # GitHub Actions CI workflow (cross-browser + artifact upload)
+├── helpers/
+│   ├── catalog.ts              # Catalog UI helper functions
+│   ├── catalogApi.ts           # Catalog API helper functions
+│   ├── checkout.ts             # Checkout & payment helpers
+│   ├── consent.ts              # Cookie/consent banner handling
+│   └── login.ts                # Authentication helpers
+├── tests/
 │   ├── 01-UserRegistration.spec.ts
 │   ├── 02-CategoryNavigation_simple.spec.ts
 │   ├── 03-ProductSelection.spec.ts
 │   ├── 04-CheckoutPayment.spec.ts
 │   └── CategoryNavigation_API.spec.ts
-├── .env.example                 # Environment variable template
-├── playwright.config.ts         # Playwright configuration (browser, retries, reporters, diagnostics)
-└── package.json                 # Dependencies and scripts
+├── .env.example                # Environment variable template
+├── .gitignore
+├── package.json
+└── playwright.config.ts        # Sequential execution, reporters, and browser projects
 ```
 
-## Test Coverage
+## Prerequisites
 
-1. **01 — User Registration (`01-UserRegistration.spec.ts`):** Navigates to Signup/Login, registers a unique user, and verifies account creation and login status.
-2. **02 — Category Navigation (`02-CategoryNavigation_simple.spec.ts`):** Navigates from Home to **Women → Dress** and verifies products are visible.
-3. **03 — Product Selection (`03-ProductSelection.spec.ts`):** Collects visible products, filters those priced `> 500`, sorts ascending, guards against fewer than two matches, selects the 2nd item, and adds it to the cart.
-4. **04 — Checkout & Payment (`04-CheckoutPayment.spec.ts`):** Adds a deterministic product, verifies its details and non-empty cart in `checkoutAndPay`, completes payment with synthetic test card details, and verifies order confirmation.
-5. **API Cross-Check (`CategoryNavigation_API.spec.ts`):** Uses Playwright's `APIRequestContext` to cross-check UI product data against the site's APIs.
+- **Node.js** (LTS recommended)
+- **npm**
 
-## Test Data & Design Decisions
+## Setup
 
-- **Sequential Execution (`workers: 1`, `fullyParallel: false`):** Configured in `playwright.config.ts` so tests run cleanly one at a time in predictable numeric file order (`01-` through `04-`) and avoid race conditions on shared account/cart state.
-- **Deterministic Checkout Setup:** `04-CheckoutPayment.spec.ts` adds the first available Women → Dress product inline and passes its expected values (`id`, `name`, `priceText`, `price`) into `checkoutAndPay`, keeping it independent from `03-ProductSelection.spec.ts`'s filtering logic while still validating the cart.
-- **Defensive Guards:** Includes explicit failure messages when expected states are missing (such as `CART_EMPTY` before checkout).
-- **Diagnostics:** Configured to capture **screenshots**, **videos**, and **traces on first retry** so failures are easy to debug from the HTML report.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/AlexandrosLoizou/Playwright-Assessment.git
+   cd Playwright-Assessment
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm ci
+   ```
+
+3. Install Playwright browsers (Chromium, Firefox, and WebKit):
+   ```bash
+   npx playwright install chromium firefox webkit
+   ```
+
+4. Configure environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+   *(On PowerShell: `Copy-Item .env.example .env`)*
+
+   Update `.env` with your local values if needed. By default, `BASE_URL` falls back to `https://automationexercise.com/`.
+
+## Running Tests
+
+Run the full suite sequentially across all configured browser projects (`chromium`, `firefox`, and `webkit` with `fullyParallel: false`, `workers: 1`):
+```bash
+npx playwright test
+```
+
+Run against a single browser project:
+```bash
+npx playwright test --project=chromium
+npx playwright test --project=firefox
+npx playwright test --project=webkit
+```
+
+Run a specific spec file:
+```bash
+npx playwright test tests/01-UserRegistration.spec.ts
+```
+
+## Reports & Artifacts
+
+Each run generates:
+- **HTML Report:** `playwright-report/` — open it with:
+  ```bash
+  npx playwright show-report
+  ```
+- **JUnit XML Report:** `test-results/junit.xml`
+- **Videos, Screenshots & Traces:** Captured under `test-results/` (`video: 'on'`, `screenshot: 'on'`, `trace: 'on-first-retry'`).
+
+## Cross-Browser Coverage & CI
+
+- Browser projects are configured in `playwright.config.ts` (`chromium`, `firefox`, and `webkit`).
+- The GitHub Actions workflow (`.github/workflows/playwright.yml`) runs automatically on pushes/PRs to `main`/`master` and can be triggered manually via **workflow_dispatch**.
+- On every run (unless cancelled), CI uploads two downloadable artifacts under the **Actions** tab:
+  - `playwright-report`
+  - `test-results` (containing `junit.xml`, screenshots, videos, and traces)

@@ -17,7 +17,7 @@ test('04-Checkout Payment', async ({ page, app }) => {
 
     const product: ExpectedProduct = { id, name, priceText, price };
     console.log(
-      `Category Navigation: adding product id=${id || 'n/a'} "${name}" (${priceText})`
+      `04-Checkout Payment adding product id=${id || 'n/a'} "${name}" (${priceText})`
     );
 
     await firstCard.locator('.productinfo .add-to-cart').click();
@@ -33,7 +33,7 @@ test('04-Checkout Payment', async ({ page, app }) => {
 
   await test.step('Complete checkout and payment', async () => {
     console.log(
-      `Category Navigation: starting checkout for "${addedProduct.name}" (id=${addedProduct.id || 'n/a'})`
+      `04-Checkout Payment: starting checkout for "${addedProduct.name}" (id=${addedProduct.id || 'n/a'})`
     );
     await app.checkout.checkoutAndPay(page, addedProduct);
   });

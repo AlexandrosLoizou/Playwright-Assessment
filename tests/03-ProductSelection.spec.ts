@@ -8,7 +8,7 @@ test('03-Product Selection', async ({ page, app }) => {
 
   const cards = page.locator('.features_items .product-image-wrapper');
   const displayedCount = await cards.count();
-  console.log(`Category Navigation: displayed ${displayedCount} Women Dresses cards`);
+  console.log(`03-Product Selection: displayed ${displayedCount} Women Dresses cards`);
 
   const matches = await test.step('Collect, filter (> 500), and sort products', async () => {
     const products: Array<{ name: string; price: number; index: number }> = [];
@@ -27,7 +27,7 @@ test('03-Product Selection', async ({ page, app }) => {
       .sort((a, b) => a.price - b.price);
 
     console.log(
-      `Category Navigation: found ${filtered.length} products > 500 (sorted ascending)`
+      `03-Product Selection: found ${filtered.length} products > 500 (sorted ascending)`
     );
 
     await test.info().attach('filtered-products.json', {
@@ -45,7 +45,7 @@ test('03-Product Selection', async ({ page, app }) => {
 
     if (filtered.length < 2) {
       throw new Error(
-        `Category Navigation: expected at least 2 products > 500, found ${filtered.length}`
+        `03-Product Selection: expected at least 2 products > 500, found ${filtered.length}`
       );
     }
 
@@ -54,7 +54,7 @@ test('03-Product Selection', async ({ page, app }) => {
 
   const secondMatch = matches[1];
   console.log(
-    `Category Navigation: selecting 2nd match "${secondMatch.name}" (Rs. ${secondMatch.price})`
+    `03-Product Selection: selecting 2nd match "${secondMatch.name}" (Rs. ${secondMatch.price})`
   );
 
   await test.step('Add 2nd matching product to cart and verify modal', async () => {

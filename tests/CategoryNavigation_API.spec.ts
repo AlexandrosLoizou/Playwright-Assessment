@@ -29,7 +29,7 @@ test('CategoryNavigation with API', async ({ page, request, app }) => {
         throw new Error('No Women categories returned by API');
       }
 
-      console.log(`Women Category Navigation: discovered API categories: ${discovered.join(', ')}`);
+      console.log(`CategoryNavigation with API: discovered API categories: ${discovered.join(', ')}`);
       await test.info().attach('women-categories-api.json', {
         body: JSON.stringify({ source: 'api', categories: discovered }, null, 2),
         contentType: 'application/json',
@@ -38,7 +38,7 @@ test('CategoryNavigation with API', async ({ page, request, app }) => {
       return discovered;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`Women Category Navigation: category API failed (${msg}); using fallback`);
+      console.warn(`CategoryNavigation with API: category API failed (${msg}); using fallback`);
 
       test.info().annotations.push({
         type: 'Category API Warning',
@@ -57,7 +57,7 @@ test('CategoryNavigation with API', async ({ page, request, app }) => {
     }
   });
 
-  console.log(`Women Category Navigation: categories to verify: ${categories.join(', ')}`);
+  console.log(`CategoryNavigation with API: categories to verify: ${categories.join(', ')}`);
 
   for (const category of categories) {
     await test.step(`Verify Women - ${category}`, async () => {

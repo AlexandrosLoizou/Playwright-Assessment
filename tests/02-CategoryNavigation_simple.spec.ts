@@ -9,7 +9,7 @@ test('02-Women Category Navigation', async ({ page, request, app }) => {
   const displayedCount = await test.step('Count displayed Women Dresses products', async () => {
     const cards = page.locator('.features_items .product-image-wrapper');
     const count = await cards.count();
-    const summary = `Category Navigation: displayed ${count} Women Dresses products`;
+    const summary = `02-Women Category Navigation: displayed ${count} Women Dresses products`;
     console.log(summary);
 
     await test.info().attach('displayed-count.json', {

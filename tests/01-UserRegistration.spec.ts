@@ -34,7 +34,7 @@ test('01-User Registration', async ({ page }) => {
     await page.locator('[data-qa="signup-name"]').fill(user.userName);
     await page.locator('[data-qa="signup-email"]').fill(user.userEmail);
 
-    console.log(`User Registration: attempting signup for "${user.userName}" <${user.userEmail}>`);
+    console.log(`01-User Registration: attempting signup for "${user.userName}" <${user.userEmail}>`);
     await page.getByRole('button', { name: 'Signup' }).click();
 
     const duplicateEmailMessage = page.getByText('Email Address already exist!');
@@ -51,7 +51,7 @@ test('01-User Registration', async ({ page }) => {
       user = createRegistrationUser(userPassword);
 
       console.warn(
-        `User Registration: "${previousEmail}" already exists; retrying signup with Faker user "${user.userName}" <${user.userEmail}>`
+        `01-User Registration: "${previousEmail}" already exists; retrying signup with Faker user "${user.userName}" <${user.userEmail}>`
       );
       test.info().annotations.push({
         type: 'Registration Fallback',
@@ -116,7 +116,7 @@ test('01-User Registration', async ({ page }) => {
     await expect(page).toHaveURL('https://automationexercise.com/');
     await expect(page.getByText(`Logged in as ${user.userName}`)).toBeVisible();
     console.log(
-      `User Registration: verified active session for "${user.userName}" (usedFakerFallback=${usedFakerFallback})`
+      `01-User Registration: verified active session for "${user.userName}" (usedFakerFallback=${usedFakerFallback})`
     );
   });
 });
